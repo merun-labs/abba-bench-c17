@@ -2,9 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Standard: ISO C17](https://img.shields.io/badge/Standard-ISO%20C17-00599C.svg)]()
-<!-- Replace with your Zenodo DOI badge after upload:
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
--->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25294443.svg)](https://doi.org/10.5281/zenodo.25294443)
 
 **Reproducible artifact for ZND-01:** *"An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems: ABBA Interleaving, IQR Dispersion Gates, and Failure Taxonomy"* (R. Morbeck, Merun Labs, Brasília, DF, Brazil).
 
