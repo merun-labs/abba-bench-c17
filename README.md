@@ -1,18 +1,18 @@
-# abba-bench-c17
+﻿# abba-bench-c17
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Standard: ISO C17](https://img.shields.io/badge/Standard-ISO%20C17-00599C.svg)]()
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25294443.svg)](https://doi.org/10.5281/zenodo.25294443)
 
-**Reproducible artifact for ZND-01:** *"An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems: ABBA Interleaving, IQR Dispersion Gates, and Failure Taxonomy"* (R. Morbeck, Merun Labs, Brasília, DF, Brazil).
+**Reproducible artifact for ZND-01 (`v1.1`):** *"An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems"* (R. Morbeck, Merun Labs, Brasília, DF, Brazil · [ORCID 0009-0009-8291-4263](https://orcid.org/0009-0009-8291-4263)).
 
-## Overview
+## Overview (`v1.1` — ACM / IEEE / USENIX Empirical Grade)
 
-A minimal, zero-dependency ISO C17 reference implementation demonstrating:
-1. **Bit-exact functional parity** checked before timing begins;
-2. **Symmetric `ABBA` interleaving** (`r = 15` rounds, canceling first-order linear thermal/DVFS drift);
-3. **Non-parametric paired medians & relative IQR gate (`rIQR <= 5.0%`)**;
-4. **Live Class A regression detection**: comparing `Kernighan`, `SWAR-1x`, and manual 4-way unrolled `SWAR-U4` over $N = 262{,}144$ `uint32_t` integers ($1.0\,\text{MiB}$).
+A zero-dependency ISO C17 reference implementation demonstrating:
+1. **Bit-exact functional parity** checked before any timing begins (including sub-100 ns batched inputs);
+2. **Symmetric `ABBA` interleaving** (`r = 15` rounds, Core 2 thread pinning, canceling first-order linear thermal/DVFS drift);
+3. **Complete non-parametric inference**: paired medians, deterministic `B = 4,000` **95% percentile bootstrap CIs**, **exact two-sided $2^{15}$ Wilcoxon signed-rank $p$-values**, **Cliff's $\delta$ effect size**, and a fail-closed **`rIQR <= 5.0%` gate**;
+4. **Sub-100 ns micro-batching** (`B = 100,000` single-word calls) and **3-compiler disassembly root-cause proof** exposing how manual 4-way unrolling (`SWAR-U4`) swings across `MSVC 19.50` (`0.756x` regression), `GCC 13.3.0` (`~2.39x` SLP win), and `GCC 15.2.0` (`0.997x` parity).
 
 ## Quick Reproduction
 
@@ -26,23 +26,25 @@ make test
 build_msvc.bat
 ```
 
-## Reference Results (`MSVC 18 x64 /O2`, `r = 15` ABBA)
+## Dual-Silicon Bare-Metal Results (`v1.1`, `r = 15` ABBA, Core 2 pinned)
 
-| Kernel / Paired Ratio | Median | `rIQR` | Gate (`<= 5%`) |
-| :--- | :---: | :---: | :---: |
-| `Kernighan` (unpaired, $n=30$) | `3,804.70 us` | `1.52%` | PASS |
-| `SWAR-1x` (unpaired, $n=30$) | `219.95 us` | `9.37%` | NOISY |
-| **Paired `ABBA` (`SWAR-1x / Kern`)** | **`17.13x`** | **`2.89%`** | **PASS** |
-| **Paired `ABBA` (`SWAR-U4 / 1x`)** | **`0.75x`** | `5.34%` | **CLASS A (Regression)** |
+| Host / Compiler | Kernel / Paired Ratio | Median | 95% Boot CI | `rIQR` | Wilcoxon $p$ | Cliff $\delta$ | Gate |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **AMD Zen 2 / MSVC 19.50** | `ABBA SWAR-1x / Kern` | **`17.637x`** | `[17.159, 17.709]` | **`2.87%`** | `6.10e-05` | `+1.00` | **PASS** |
+| **AMD Zen 2 / MSVC 19.50** | `ABBA SWAR-U4 / 1x` | **`0.756x`** | `[0.752, 0.759]` | **`1.11%`** | `6.10e-05` | `-1.00` | **REGR. (0 SIMD)** |
+| **AMD Zen 2 / MSVC 19.50** | `ABBA 1w SWAR/Kern` (`B=100k`) | **`8.835x`** | `[8.693, 8.875]` | **`1.83%`** | `6.10e-05` | `+1.00` | **PASS** |
+| **Intel Arrow Lake / GCC 15.2** | `ABBA SWAR-1x / Kern` (R1 DVFS) | **`42.623x`** | `[42.269, 42.733]` | **`1.11%`** | `6.10e-05` | `+1.00` | **PASS (`12.6%→1.1%`)** |
+| **Intel Arrow Lake / GCC 15.2** | `ABBA SWAR-U4 / 1x` (R2) | **`0.997x`** | `[0.993, 0.998]` | **`0.51%`** | `8.36e-03` | `-0.72` | **PARITY (Both SIMD)** |
+| **Intel Arrow Lake / GCC 15.2** | `ABBA 1w SWAR/Kern` (`B=100k`) | **`10.601x`** | `[10.533, 10.698]` | **`1.36%`** | `6.10e-05` | `+1.00` | **PASS** |
 
 ## Papers & Bitcoin Blockchain Provenance
 
-- **Bilingual Preprints (`CC BY 4.0`):** [English (`EN`)](paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf) · [Português (`PT-BR`)](paper/ZND-01_Auditoria_Adversarial_Benchmarks_ABBA_IQR_PT-BR.pdf)
-- **Prior-Art Anchoring (Bitcoin Block `#980410`):** Independent cryptographic timestamps (`.ots` OpenTimestamps proofs + RegistrarObra certificates in 8 languages for the papers and English for the `v1.0.0` source snapshot) are included in [`proof/registrarobra/`](proof/registrarobra/README.md) ([TX `1805b786…`](https://mempool.space/tx/1805b786c795e3be4f6c78ef1cd86e7b90c4c04162be86f6d902458f685c3748)).
+- **Bilingual Preprints (`v1.1`, `CC BY 4.0`):** [English (`EN`)](paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf) · [Português (`PT-BR`)](paper/ZND-01_Auditoria_Adversarial_Benchmarks_ABBA_IQR_PT-BR.pdf)
+- **Prior-Art Anchoring (Bitcoin Block `#980410`):** Independent cryptographic timestamps (`.ots` OpenTimestamps proofs + RegistrarObra certificates in 8 languages for `v1.0` papers and English for the `v1.0.0` source snapshot) are archived in [`proof/registrarobra/`](proof/registrarobra/README.md) ([TX `1805b786…`](https://mempool.space/tx/1805b786c795e3be4f6c78ef1cd86e7b90c4c04162be86f6d902458f685c3748)).
 
 ## Methodology Note
 
-*AI-Accelerated Research:* Conception, architecture, experimental hypotheses, engineering decisions, and full accountability belong to the human author (R. Morbeck, Merun Labs). AI coding and editorial assistants were used to accelerate drafting, typesetting, and bilingual editing; all benchmarks and outputs were executed deterministically on real hardware and are independently reproducible with `make test` or `build_msvc.bat`.
+*AI-Accelerated Research:* Conception, architecture, experimental hypotheses, engineering decisions, and full accountability belong to the human author (R. Morbeck, Merun Labs). AI coding and editorial assistants were used to accelerate drafting, typesetting, and bilingual editing; all benchmarks and outputs were executed deterministically on real bare-metal hardware and are independently reproducible with `make test` or `build_msvc.bat`.
 
 ## License
 
