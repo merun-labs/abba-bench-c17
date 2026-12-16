@@ -1,0 +1,23 @@
+{
+  "title": "abba-bench-c17: Minimal Zero-Dependency ISO C17 ABBA Benchmarking Artifact (ZND-01)",
+  "description": "Reproducible ISO C17 artifact accompanying ZND-01 ('An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems: ABBA Interleaving, IQR Dispersion Gates, and Failure Taxonomy'). Implements bit-exact parity checks, palindromic ABBA execution interleaving (canceling first-order linear thermal/DVFS drift), paired non-parametric medians with a fail-closed relative IQR gate (rIQR <= 5%), and a reproducible C17 case study comparing Kernighan, SWAR-1x, and manual 4-way unrolled SWAR-U4 popcount kernels.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Morbeck, R.",
+      "affiliation": "Merun Labs, Brasília, DF, Brazil"
+    }
+  ],
+  "keywords": [
+    "microbenchmarking",
+    "ABBA interleaving",
+    "interquartile range",
+    "ISO C17",
+    "performance engineering",
+    "compiler auto-vectorization",
+    "experimental reproducibility"
+  ],
+  "language": "eng"
+}

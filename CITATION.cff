@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this artifact or protocol, please cite it as below."
+title: "abba-bench-c17: Minimal ISO C17 ABBA Benchmarking Artifact (ZND-01)"
+version: "1.0.0"
+date-released: "2026-12-16"
+license: MIT
+authors:
+  - family-names: "Morbeck"
+    given-names: "R."
+    affiliation: "Merun Labs, Brasília, DF, Brazil"
+keywords:
+  - microbenchmarking
+  - ABBA interleaving
+  - interquartile range
+  - C17
+  - performance engineering
+  - reproducibility
