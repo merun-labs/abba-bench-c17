@@ -1,27 +1,30 @@
-/* abba_bench.c — Zero-dependency ISO C17 ABBA benchmarking harness (v1.1.0)
- * Companion artifact to ZND-01 v1.1:
+/* abba_bench.c — Zero-dependency ISO C17 ABBA benchmarking harness (v1.2.0)
+ * Companion artifact to ZND-01 v1.2:
  *   "An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems"
  * Author: R. Morbeck (Merun Labs, Brasilia, DF, Brazil) — ORCID: 0009-0009-8291-4263
  * License: MIT
  *
- * v1.1 Upgrades (ACM/IEEE/USENIX Standard):
- *   - Safe non-zero core affinity pinning (Core 2 fallback to Core 0)
+ * v1.2 Upgrades:
+ *   - Safe non-zero core affinity pinning (Core 2 fallback to Core 0; macOS-safe guard)
  *   - Full non-parametric stats: Median, Q1/Q3, rIQR <= 5% gate, 95% Percentile
- *     Bootstrap CI (B=4000), Exact Wilcoxon Signed-Rank p-value, and Cliff's Delta
- *   - Explicit ultra-short (<100 ns) kernel batching demo with anti-DCE volatile sink
- *   - Portable across Windows (MSVC x64 /O2 /W4 /WX) and Linux (GCC/Clang -O2 -Wall -Wextra -Werror)
+ *     Bootstrap CI (B=4000, xorshift64*), Exact Wilcoxon Signed-Rank p-value on ln(S_k),
+ *     and Cliff's Delta
+ *   - Full bit-exact parity verification on BOTH the 1.0 MiB buffer AND the full B=100,000 LCG batch
+ *   - Built-in r=3..15 convergence telemetry (reproducing Fig. 1a directly)
  */
 
 #ifdef _WIN32
   #define WIN32_LEAN_AND_MEAN
   #include <windows.h>
 #else
-  #ifndef _GNU_SOURCE
+  #if defined(__linux__) && !defined(_GNU_SOURCE)
     #define _GNU_SOURCE
   #endif
   #include <time.h>
-  #include <pthread.h>
-  #include <sched.h>
+  #if defined(__linux__)
+    #include <pthread.h>
+    #include <sched.h>
+  #endif
 #endif
 
 #include <stdint.h>
@@ -127,7 +130,7 @@ static int pin_worker_core(void) {
     }
     SetThreadAffinityMask(GetCurrentThread(), (DWORD_PTR)1u);
     return 0;
-#else
+#elif defined(__linux__)
     cpu_set_t set;
     CPU_ZERO(&set);
     CPU_SET(2, &set);
@@ -135,6 +138,8 @@ static int pin_worker_core(void) {
     CPU_ZERO(&set);
     CPU_SET(0, &set);
     if (pthread_setaffinity_np(pthread_self(), sizeof(set), &set) == 0) return 0;
+    return -1;
+#else
     return -1;
 #endif
 }
@@ -206,7 +211,7 @@ static double wilcoxon_p_exact(const double *a, const double *b, size_t n) {
     wdiff_t d[32];
     size_t m = 0;
     for (size_t i = 0; i < n; ++i) {
-        double v = a[i] - b[i];
+        double v = (a[i] > 0.0 && b[i] > 0.0) ? log(a[i] / b[i]) : (a[i] - b[i]);
         if (fabs(v) > 1e-15) { d[m].ad = fabs(v); d[m].sign = (v > 0.0) ? 1 : -1; m++; }
     }
     if (m == 0) return 1.0;
@@ -277,21 +282,24 @@ int main(void) {
     for (size_t i = 0; i < N_ELEM; ++i)
         g_data[i] = (uint32_t)((i * 2654435761u) ^ (i >> 3));
 
-    /* Gate 1: Bit-Exact Functional Parity */
+    /* Gate 1: Bit-Exact Functional Parity across full 1.0 MiB vector AND full B=100,000 LCG batch */
+    const size_t BATCH_N = 100000u;
     uint64_t r0 = popcnt_kernighan(g_data, N_ELEM);
     uint64_t r1 = popcnt_swar(g_data, N_ELEM);
     uint64_t r2 = popcnt_swar_u4(g_data, N_ELEM);
     uint64_t b0 = 0, b1 = 0;
-    for (uint32_t i = 0; i < 1000u; ++i) {
-        b0 += popcnt32_kern_one(g_data[i]);
-        b1 += popcnt32_swar_one(g_data[i]);
+    uint32_t x_chk = 0x12345678u;
+    for (size_t i = 0; i < BATCH_N; ++i) {
+        x_chk = x_chk * 1664525u + 1013904223u;
+        b0 += popcnt32_kern_one(x_chk);
+        b1 += popcnt32_swar_one(x_chk);
     }
     if (r0 != r1 || r0 != r2 || b0 != b1) {
         fprintf(stderr, "PARITY FAIL\n");
         return 1;
     }
-    printf("ABBA_BENCH v1.1 | pinned_core=%d | Parity OK: total_bits=%llu (N=%u, 1.0 MiB) | batch_parity=%llu\n",
-           core, (unsigned long long)r0, (unsigned)N_ELEM, (unsigned long long)b0);
+    printf("ABBA_BENCH v1.2 | pinned_core=%d | Parity OK: total_bits=%llu (N=%u, 1.0 MiB) | batch_lcg_bits=%llu (B=%u)\n",
+           core, (unsigned long long)r0, (unsigned)N_ELEM, (unsigned long long)b0, (unsigned)BATCH_N);
 
     /* Warmup */
     for (int w = 0; w < 8; ++w) {
@@ -315,6 +323,18 @@ int main(void) {
     summarize_series("SWAR-1x (unpaired)",   b1_arr, 2*ROUNDS, "us");
     summarize_pair  ("ABBA SWAR-1x / Kern",  a1_m, b1_m, spd1, ROUNDS);
 
+    /* Reproducible r=3..15 convergence trace for Pair 1 */
+    printf("R_CONVERGENCE_PAIR1");
+    for (size_t k = 3u; k <= ROUNDS; k += 2u) {
+        double tmp[64];
+        for (size_t i = 0; i < k; ++i) tmp[i] = spd1[i];
+        qsort(tmp, k, sizeof(double), cmp_d);
+        double m = pct_sorted(tmp, k, 0.50);
+        double rq = (m > 0.0) ? ((pct_sorted(tmp, k, 0.75) - pct_sorted(tmp, k, 0.25)) / m * 100.0) : 0.0;
+        printf(" r=%u:%.2f%%", (unsigned)k, rq);
+    }
+    printf("\n");
+
     /* Pair 2: SWAR-1x vs SWAR-U4 */
     double a2[2*ROUNDS], b2_arr[2*ROUNDS], a2_m[ROUNDS], b2_m[ROUNDS], spd2[ROUNDS];
     for (size_t r = 0; r < ROUNDS; ++r) {
@@ -331,7 +351,6 @@ int main(void) {
     summarize_pair  ("ABBA SWAR-U4 / 1x",    a2_m, b2_m, spd2, ROUNDS);
 
     /* Pair 3: Ultra-short (<100 ns) single-word batching demo (B = 100,000 calls/sample) */
-    const size_t BATCH_N = 100000u;
     double a3_m[ROUNDS], b3_m[ROUNDS], spd3[ROUNDS];
     for (size_t r = 0; r < ROUNDS; ++r) {
         uint32_t sd = 0x12345678u + (uint32_t)r * 2654435761u;

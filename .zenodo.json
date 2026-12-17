@@ -1,6 +1,6 @@
 {
   "title": "abba-bench-c17: Minimal Zero-Dependency ISO C17 ABBA Benchmarking Artifact (ZND-01)",
-  "description": "v1.2.0 (ACM/IEEE/USENIX empirical standard) ISO C17 artifact accompanying ZND-01 ('An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems'). Adds Core-2 thread pinning, deterministic 95% percentile bootstrap CIs (B=4000), exact 2^15 Wilcoxon signed-rank p-values, Cliff's Delta effect sizes, sub-100 ns micro-batching (B=100,000), and dual-silicon bare-metal + 3-compiler disassembly validation (AMD Zen 2 MSVC 19.50, Ubuntu 24.04 GCC 13.3.0, and bare-metal Intel Arrow Lake Ubuntu 26.04.1 GCC 15.2.0).",
+  "description": "v1.2.0 (ACM/USENIX artifact evaluation guidelines) ISO C17 artifact accompanying ZND-01 ('An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems'). Adds Core-2 thread pinning, deterministic 95% percentile bootstrap CIs (B=4000), exact 2^15 Wilcoxon signed-rank p-values, Cliff's Delta effect sizes, sub-100 ns micro-batching (B=100,000), and dual-silicon bare-metal + 3-compiler disassembly validation (AMD Zen 2 MSVC 19.50, Ubuntu 24.04 GCC 13.3.0, and bare-metal Intel Arrow Lake Ubuntu 26.04.1 GCC 15.2.0).",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",

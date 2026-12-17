@@ -6,3 +6,4 @@
 abba_bench
 build/
 __pycache__/
+!results/*.asm

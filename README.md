@@ -4,9 +4,9 @@
 [![Standard: ISO C17](https://img.shields.io/badge/Standard-ISO%20C17-00599C.svg)]()
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25294442.svg)](https://doi.org/10.5281/zenodo.25294442)
 
-**Reproducible artifact for ZND-01 (`v1.1`):** *"An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems"* (R. Morbeck, Merun Labs, Brasília, DF, Brazil · [ORCID 0009-0009-8291-4263](https://orcid.org/0009-0009-8291-4263)).
+**Reproducible artifact for ZND-01 (`v1.2.0`):** *"An Adversarial Benchmarking Protocol for Low-Level C/SIMD Systems"* (R. Morbeck, Merun Labs, Brasília, DF, Brazil · [ORCID 0009-0009-8291-4263](https://orcid.org/0009-0009-8291-4263)).
 
-## Overview (`v1.1` — ACM / IEEE / USENIX Empirical Grade)
+## Overview (`v1.2.0` — ACM / IEEE / USENIX Empirical Grade)
 
 A zero-dependency ISO C17 reference implementation demonstrating:
 1. **Bit-exact functional parity** checked before any timing begins (including sub-100 ns batched inputs);
@@ -26,7 +26,7 @@ make test
 build_msvc.bat
 ```
 
-## Dual-Silicon Bare-Metal Results (`v1.1`, `r = 15` ABBA, Core 2 pinned)
+## Dual-Silicon Bare-Metal Results (`r = 15` ABBA, Core 2 pinned; v1.2 Linux log in [`results/linux_arrow_lake_v12.txt`](results/linux_arrow_lake_v12.txt))
 
 | Host / Compiler | Kernel / Paired Ratio | Median | 95% Boot CI | `rIQR` | Wilcoxon $p$ | Cliff $\delta$ | Gate |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -39,7 +39,8 @@ build_msvc.bat
 
 ## Papers & Bitcoin Blockchain Provenance
 
-- **Bilingual Preprints (`v1.1`, `CC BY 4.0`):** [English (`EN`)](paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf) · [Português (`PT-BR`)](paper/ZND-01_Auditoria_Adversarial_Benchmarks_ABBA_IQR_PT-BR.pdf)
+- **Bilingual Preprints (`v1.2`, `CC BY 4.0`):** [English (`EN`)](paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf) · [Português (`PT-BR`)](paper/ZND-01_Auditoria_Adversarial_Benchmarks_ABBA_IQR_PT-BR.pdf)
+- **v1.2.0 Bare-Metal Linux Verification (`results/linux_arrow_lake_v12.txt`):** Confirmed `SWAR-1x/Kern = 42.747x` (`rIQR 2.49%`), `SWAR-U4/1x = 0.997x` (`rIQR 0.26%`, exact Wilcoxon directly on $\ln S_k$: $p = 1.51 \times 10^{-2}$), round-convergence sweep `R_CONVERGENCE_PAIR1`, and `batch_lcg_bits = 1,600,993` at $B=10^5$.
 - **Prior-Art Anchoring (Bitcoin Block `#980410`):** Independent cryptographic timestamps (`.ots` OpenTimestamps proofs + RegistrarObra certificates in 8 languages for `v1.0` papers and English for the `v1.0.0` source snapshot) are archived in [`proof/registrarobra/`](proof/registrarobra/README.md) ([TX `1805b786…`](https://mempool.space/tx/1805b786c795e3be4f6c78ef1cd86e7b90c4c04162be86f6d902458f685c3748)).
 
 ## Methodology Note

@@ -1,0 +1,11 @@
+ABBA_BENCH v1.2 | pinned_core=2 | Parity OK: total_bits=4194292 (N=262144, 1.0 MiB) | batch_lcg_bits=1600993 (B=100000)
+Kernighan (unpaired)     | med= 2928.61 us [95% CI: 2924.85, 2960.03] | rIQR= 4.23% | PASS
+SWAR-1x (unpaired)       | med=   68.74 us [95% CI:   68.47,   68.83] | rIQR= 0.59% | PASS
+ABBA SWAR-1x / Kern      | med=  42.747x [95% CI: 42.532, 43.569] | rIQR= 2.49% | W_p=6.10e-05 | Cliff=+1.00 | PASS
+R_CONVERGENCE_PAIR1 r=3:1.08% r=5:2.37% r=7:2.63% r=9:3.35% r=11:3.16% r=13:2.63% r=15:2.49%
+SWAR-1x (pair 2)         | med=   74.16 us [95% CI:   74.14,   74.19] | rIQR= 0.15% | PASS
+SWAR-U4 (pair 2)         | med=   74.38 us [95% CI:   74.37,   74.40] | rIQR= 0.09% | PASS
+ABBA SWAR-U4 / 1x        | med=   0.997x [95% CI:  0.996,  0.998] | rIQR= 0.26% | W_p=1.51e-02 | Cliff=-0.63 | PASS
+Kern-1w batched (ns)     | med=   13.15 ns [95% CI:   12.64,   13.38] | rIQR= 3.97% | PASS
+SWAR-1w batched (ns)     | med=    1.19 ns [95% CI:    1.17,    1.19] | rIQR= 3.05% | PASS
+ABBA 1w SWAR/Kern        | med=  11.464x [95% CI: 10.962, 11.501] | rIQR= 6.25% | W_p=6.10e-05 | Cliff=+1.00 | NOISY

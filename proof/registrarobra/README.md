@@ -32,10 +32,10 @@ sha256sum paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf \
 ```bash
 # Requires opentimestamps-client (`pip install opentimestamps-client`)
 ots verify proof/registrarobra/ots/prova-blockchain-arquivo-CAF53D2D.ots \
-           -f paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf
+           -f /tmp/v10_anchored.pdf  # extract v1.0 via: git show b324937:paper/ZND-01_Adversarial_Benchmarking_ABBA_IQR_EN.pdf
 
 ots verify proof/registrarobra/ots/prova-blockchain-arquivo-ACE52BE3.ots \
-           -f paper/ZND-01_Auditoria_Adversarial_Benchmarks_ABBA_IQR_PT-BR.pdf
+           -f /tmp/v10_anchored.pdf  # extract v1.0 via: git show b324937:paper/ZND-01_Auditoria_Adversarial_Benchmarks_ABBA_IQR_PT-BR.pdf
 ```
 
 ### 3. Verify Online
@@ -44,3 +44,5 @@ ots verify proof/registrarobra/ots/prova-blockchain-arquivo-ACE52BE3.ots \
   - Paper EN: https://registrarobra.com.br/verificar?hash=1705c3f96349b9f11a6a31cedd309ca3e672be8ab6d31f5a94c1ed9aaf8ddf64
   - Paper PT-BR: https://registrarobra.com.br/verificar?hash=cc806672f237d5ae425636fd00677b843608da2f7f7af763fafb9031aaa5b057
   - Source `v1.0.0`: https://registrarobra.com.br/verificar?hash=ecdfcf492434b7c963f3148f1e05b5638e5b9a23ff301bc30a29f0769301b2df
+
+> **Version Provenance Note (`v1.0` Anchor vs. `v1.2` PDFs):** The SHA-256 digests and OpenTimestamps (`.ots`) proofs in this directory anchor the **initial `v1.0` release** prior to subsequent `v1.1`/`v1.2` academic revisions. To verify the `.ots` proofs against the exact anchored `v1.0` bytes, extract the `v1.0` file via `git show b324937:paper/<file>.pdf > /tmp/v10.pdf` (when present in repository history) or use the original `v1.0` Zenodo archival zip rather than passing the revised `v1.2` PDF in `paper/`.
