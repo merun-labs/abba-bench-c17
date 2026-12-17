@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this artifact or protocol, please cite it as below."
 title: "abba-bench-c17: Minimal ISO C17 ABBA Benchmarking Artifact (ZND-01)"
-version: "1.1.0"
-date-released: "2026-12-16"
+version: "1.2.0"
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/merun-labs/abba-bench-c17"
-doi: "10.5281/zenodo.25294443"
+doi: "10.5281/zenodo.25294442"
 authors:
   - family-names: "Morbeck"
     given-names: "R."
