@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this artifact or protocol, please cite it as below."
 title: "abba-bench-c17: Minimal ISO C17 ABBA Benchmarking Artifact (ZND-01)"
-version: "1.2.0"
-date-released: "2026-12-17"
+version: "1.3.0"
+date-released: "2026-12-20"
 license: MIT
 repository-code: "https://github.com/merun-labs/abba-bench-c17"
 doi: "10.5281/zenodo.25294442"
